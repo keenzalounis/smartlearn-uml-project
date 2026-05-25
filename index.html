@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartLearn — Plateforme d'Apprentissage Intelligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1a3a5c;--navy-dark:#122944;--navy-light:#2a5a8c;
+  --gold:#f5a623;--gold-dark:#e09410;--gold-light:#fdd47c;
+  --white:#fff;--off:#f4f6fb;--g50:#f8fafc;--g100:#eef1f7;--g200:#dde2ee;
+  --g400:#9ba8be;--g600:#5a6a85;--text:#1a2740;
+  --green:#22c55e;--red:#ef4444;
+  --r:12px;--rlg:18px;--rsm:8px;
+  --sh:0 4px 24px rgba(26,58,92,.1);--shlg:0 8px 40px rgba(26,58,92,.16);
+  --tr:.2s cubic-bezier(.4,0,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--off);color:var(--text);min-height:100vh}
+button{cursor:pointer;font-family:inherit}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--g100)}::-webkit-scrollbar-thumb{background:var(--g200);border-radius:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
+.spin-nv{border-color:rgba(26,58,92,.15);border-top-color:var(--navy)}
+.fadein{animation:fadeUp .3s ease both}
+
+/* AUTH */
+#authPage{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.auth-bg{position:absolute;inset:0;z-index:0;background:linear-gradient(135deg,rgba(26,58,92,.82),rgba(18,41,68,.65)),url('https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1400&q=80') center/cover}
+.auth-card{position:relative;z-index:1;background:#fff;border-radius:var(--rlg);box-shadow:var(--shlg);width:min(440px,calc(100vw - 2rem));overflow:hidden;animation:slideUp .5s ease both}
+.auth-logo{text-align:center;padding:2rem 2rem 1rem}
+.logo-name{font-family:'Fraunces',serif;font-size:1.55rem;font-weight:700;color:var(--navy)}
+.logo-name span{color:var(--gold)}
+.logo-sub{font-size:.71rem;color:var(--g400);margin-top:.2rem;letter-spacing:.3px}
+.auth-tabs{display:flex;border-bottom:2px solid var(--g100);padding:0 2rem}
+.auth-tab{flex:1;text-align:center;padding:.75rem .5rem;font-size:.87rem;font-weight:600;color:var(--g400);cursor:pointer;position:relative;border:none;background:none;transition:var(--tr)}
+.auth-tab.active{color:var(--navy)}
+.auth-tab.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--gold)}
+.auth-form{padding:1.5rem 2rem 2rem}
+.auth-form-title{font-size:1rem;font-weight:700;text-align:center;margin-bottom:1.25rem}
+.fg{margin-bottom:1rem}
+.fl{display:block;font-size:.77rem;font-weight:600;color:var(--g600);margin-bottom:.4rem}
+.iw{position:relative}
+.ii{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--g400);font-size:.9rem}
+.fi{width:100%;padding:.72rem .85rem .72rem 2.35rem;border:1.5px solid var(--g200);border-radius:var(--rsm);font-family:inherit;font-size:.87rem;color:var(--text);outline:none;transition:var(--tr);background:#fff}
+.fi:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(26,58,92,.08)}
+.fi.ni{padding-left:.85rem}
+select.fi{cursor:pointer;padding-left:.85rem}
+textarea.fi{padding:.72rem .85rem;resize:vertical;min-height:80px}
+.btn-auth{width:100%;padding:.8rem;border:none;border-radius:var(--rsm);font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;transition:var(--tr);margin-top:.25rem;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy-dark);transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold-dark);transform:translateY(-1px)}
+.btn-auth:disabled{opacity:.6;cursor:not-allowed;transform:none!important}
+.demo-box{margin:0 2rem 1.5rem;padding:.75rem 1rem;background:var(--off);border-radius:var(--rsm);font-size:.77rem;color:var(--g600);border-left:3px solid var(--gold)}
+
+/* APP */
+#appPage{display:none}
+#appPage.active{display:flex;min-height:100vh}
+.sidebar{width:240px;background:var(--navy-dark);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:50;box-shadow:2px 0 24px rgba(0,0,0,.15)}
+.sb-logo{padding:1.4rem 1.2rem .9rem;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.sb-brand{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:#fff}
+.sb-brand span{color:var(--gold)}
+.sb-nav{flex:1;padding:.5rem .75rem;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.62rem .75rem;border-radius:var(--rsm);color:rgba(255,255,255,.58);font-size:.875rem;font-weight:500;cursor:pointer;transition:var(--tr);margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(245,166,35,.15);color:var(--gold);font-weight:600}
+.sb-user{padding:1rem .75rem;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:10px}
+.user-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:#fff;flex-shrink:0}
+.user-meta{flex:1;min-width:0}
+.user-name{font-size:.82rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:.71rem;color:rgba(255,255,255,.4)}
+.btn-logout{background:none;border:none;color:rgba(255,255,255,.3);font-size:.85rem;cursor:pointer;transition:var(--tr);padding:4px}
+.btn-logout:hover{color:var(--red)}
+.main-content{margin-left:240px;flex:1;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid var(--g100);padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:40;box-shadow:0 1px 8px rgba(26,58,92,.05)}
+.topbar-title{font-size:1.05rem;font-weight:700;color:var(--navy)}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.page-content{padding:1.75rem 2rem}
+
+/* UI */
+.card{background:#fff;border-radius:var(--rlg);box-shadow:var(--sh);border:1px solid var(--g100);padding:1.5rem}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:#fff;border-radius:var(--r);padding:1.25rem 1.5rem;border:1px solid var(--g100);box-shadow:var(--sh);transition:var(--tr)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shlg)}
+.stat-val{font-size:1.9rem;font-weight:800;color:var(--navy);font-family:'Fraunces',serif;line-height:1}
+.stat-lbl{font-size:.75rem;color:var(--g400);margin-top:.25rem;font-weight:500}
+.badge{display:inline-flex;align-items:center;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.badge-d{background:rgba(34,197,94,.1);color:#16a34a}
+.badge-i{background:rgba(245,166,35,.12);color:#d97706}
+.badge-a{background:rgba(239,68,68,.1);color:#dc2626}
+.badge-pub{background:rgba(34,197,94,.1);color:#16a34a}
+.badge-bro{background:var(--g100);color:var(--g400)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.55rem 1.1rem;border-radius:var(--rsm);font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;border:none;transition:var(--tr);white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-dark);box-shadow:0 4px 12px rgba(26,58,92,.3)}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold-dark)}
+.btn-outline{background:transparent;border:1.5px solid var(--g200);color:var(--g600)}.btn-outline:hover{border-color:var(--navy);color:var(--navy);background:var(--g50)}
+.btn-danger{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--red)}.btn-danger:hover{background:rgba(239,68,68,.15)}
+.btn-sm{padding:.35rem .75rem;font-size:.78rem}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.cours-card{background:#fff;border:1px solid var(--g100);border-radius:var(--rlg);padding:1.25rem;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;gap:.75rem}
+.cours-card:hover{transform:translateY(-3px);box-shadow:var(--shlg);border-color:var(--g200)}
+.cours-title{font-size:.95rem;font-weight:700;color:var(--navy);line-height:1.35}
+.cours-desc{font-size:.8rem;color:var(--g400);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cours-meta{display:flex;align-items:center;gap:.75rem;font-size:.75rem;color:var(--g400);flex-wrap:wrap}
+.progress-bar{height:6px;background:var(--g100);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--navy-light));border-radius:3px;transition:width .5s}
+.progress-gold .progress-fill{background:linear-gradient(90deg,var(--gold),var(--gold-light))}
+.table-card{background:#fff;border-radius:var(--rlg);box-shadow:var(--sh);border:1px solid var(--g100);overflow:hidden}
+.table-header{padding:1.1rem 1.5rem;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between}
+.table-title{font-size:.95rem;font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--g50)}
+th{text-align:left;padding:.75rem 1.25rem;font-size:.71rem;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--g100)}
+td{padding:.9rem 1.25rem;font-size:.85rem;border-bottom:1px solid var(--g100)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--g50)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,20,40,.55);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:var(--rlg);box-shadow:var(--shlg);width:min(620px,calc(100vw - 2rem));max-height:90vh;overflow-y:auto;animation:slideUp .3s ease both}
+.modal-header{padding:1.5rem 1.5rem 0;display:flex;justify-content:space-between;align-items:flex-start}
+.modal-title{font-size:1.1rem;font-weight:700;color:var(--navy)}
+.modal-close{background:none;border:none;font-size:1.2rem;color:var(--g400);cursor:pointer;padding:4px;transition:var(--tr)}.modal-close:hover{color:var(--red)}
+.modal-body{padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:1rem}
+.modal-footer{padding:0 1.5rem 1.5rem;display:flex;gap:.75rem;justify-content:flex-end}
+.upload-zone{border:2px dashed var(--g200);border-radius:var(--r);padding:2rem;text-align:center;cursor:pointer;transition:var(--tr);background:var(--g50)}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--navy);background:rgba(26,58,92,.04)}
+.upload-zone.has-file{border-color:var(--green);background:rgba(34,197,94,.04)}
+.module-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem;border:1px solid var(--g100);border-radius:var(--r);background:#fff;transition:var(--tr)}
+.module-item:hover{border-color:var(--g200);background:var(--g50)}
+.module-item.done{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.03)}
+.module-num{width:32px;height:32px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;color:var(--g600);flex-shrink:0}
+.module-item.done .module-num{background:rgba(34,197,94,.15);color:var(--green)}
+.module-info{flex:1;min-width:0}
+.module-title{font-size:.9rem;font-weight:600;color:var(--navy)}
+.module-meta{font-size:.75rem;color:var(--g400);margin-top:.2rem}
+.pdf-viewer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;flex-direction:column}
+.pdf-viewer-overlay.open{display:flex}
+.pdf-viewer-bar{background:var(--navy-dark);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.pdf-viewer-title{font-size:.9rem;font-weight:600;color:#fff}
+.pdf-viewer-frame{flex:1;border:none;background:#fff}
+.ia-score{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .65rem;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.25);border-radius:20px;font-size:.74rem;font-weight:700;color:#b45309}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--g400)}
+.empty-icon{font-size:3.5rem;margin-bottom:1rem}
+.empty-text{font-size:.95rem;font-weight:500}
+#toastContainer{position:fixed;bottom:1.5rem;right:1.5rem;display:flex;flex-direction:column;gap:.5rem;z-index:1000}
+.toast{display:flex;align-items:center;gap:.6rem;padding:.75rem 1.1rem;border-radius:var(--rsm);font-size:.85rem;font-weight:500;color:#fff;box-shadow:var(--shlg);animation:slideUp .3s ease both;min-width:240px;max-width:360px}
+.toast.success{background:var(--navy)}.toast.error{background:var(--red)}.toast.info{background:var(--g600)}.toast.warning{background:#d97706}
+
+/* QCM */
+.option{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border-radius:var(--rsm);border:1.5px solid var(--g200);margin-bottom:.5rem;cursor:pointer;transition:var(--tr);background:#fff}
+.option:hover{border-color:var(--navy);background:rgba(26,58,92,.03)}
+.option.selected{border-color:var(--navy);background:rgba(26,58,92,.06)}
+.option.correct{border-color:var(--green);background:rgba(34,197,94,.08);cursor:default}
+.option.wrong{border-color:var(--red);background:rgba(239,68,68,.08);cursor:default}
+.option-letter{width:28px;height:28px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--g600);flex-shrink:0;transition:var(--tr)}
+.option.selected .option-letter{background:var(--navy);color:#fff}
+.option.correct .option-letter{background:var(--green);color:#fff}
+.option.wrong .option-letter{background:var(--red);color:#fff}
+
+/* QCM Builder */
+.qcm-block{background:var(--g50);border:1px solid var(--g200);border-radius:var(--r);padding:1.25rem;margin-bottom:1rem}
+.qcm-choice{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authPage">
+  <div class="auth-bg"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg width="110" height="55" viewBox="0 0 200 90" fill="none" style="display:block;margin:0 auto .75rem">
+        <path d="M38 68 L38 28 Q60 18 100 21 L100 61 Z" fill="#1a3a5c"/>
+        <path d="M162 68 L162 28 Q140 18 100 21 L100 61 Z" fill="#2a5a8c"/>
+        <path d="M100 61 L100 21 M38 68 Q69 56 100 61 Q131 56 162 68" stroke="white" stroke-width="1.5" fill="none"/>
+        <ellipse cx="100" cy="20" rx="21" ry="17" fill="#f5a623"/>
+        <circle cx="93" cy="14" r="2.5" fill="white" opacity=".85"/><circle cx="107" cy="14" r="2.5" fill="white" opacity=".85"/><circle cx="100" cy="26" r="2.5" fill="white" opacity=".85"/>
+        <line x1="93" y1="14" x2="100" y2="26" stroke="white" stroke-width="1.2" opacity=".6"/><line x1="107" y1="14" x2="100" y2="26" stroke="white" stroke-width="1.2" opacity=".6"/>
+      </svg>
+      <div class="logo-name">Smart<span>Learn</span></div>
+      <div class="logo-sub">Plateforme d'Apprentissage Intelligente</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="showAuthTab('login')">Connexion</button>
+      <button class="auth-tab" onclick="showAuthTab('register')">Inscription</button>
+    </div>
+    <div id="tabLogin" class="auth-form">
+      <p class="auth-form-title">Bon retour !</p>
+      <div class="fg"><label class="fl">Email</label><div class="iw"><span class="ii">✉️</span><input id="loginEmail" class="fi" type="email" placeholder="votre@email.fr"></div></div>
+      <div class="fg"><label class="fl">Mot de passe</label><div class="iw"><span class="ii">🔒</span><input id="loginPass" class="fi" type="password" placeholder="••••••••"></div></div>
+      <button class="btn-auth btn-navy" onclick="doLogin()" id="btnLogin">Se connecter</button>
+    </div>
+    <div id="tabRegister" class="auth-form" style="display:none">
+      <p class="auth-form-title">Créer votre compte étudiant</p>
+      <div class="fg"><label class="fl">Nom complet</label><div class="iw"><span class="ii">👤</span><input id="regNom" class="fi" type="text" placeholder="Jean Dupont"></div></div>
+      <div class="fg"><label class="fl">Email</label><div class="iw"><span class="ii">✉️</span><input id="regEmail" class="fi" type="email" placeholder="jean@email.fr"></div></div>
+      <div class="fg"><label class="fl">Mot de passe</label><div class="iw"><span class="ii">🔒</span><input id="regPass" class="fi" type="password" placeholder="Min. 6 caractères"></div></div>
+      <button class="btn-auth btn-gold" onclick="doRegister()" id="btnRegister">Créer mon compte</button>
+    </div>
+    <div class="demo-box"><strong>Compte enseignant démo :</strong><br>prof@smartlearn.fr &nbsp;/&nbsp; prof1234</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appPage">
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <svg width="32" height="32" viewBox="0 0 200 90" fill="none">
+        <path d="M38 68 L38 28 Q60 18 100 21 L100 61 Z" fill="#f5a623"/>
+        <path d="M162 68 L162 28 Q140 18 100 21 L100 61 Z" fill="rgba(245,166,35,.55)"/>
+        <ellipse cx="100" cy="20" rx="19" ry="15" fill="white" opacity=".9"/>
+        <circle cx="93" cy="14" r="2" fill="#f5a623"/><circle cx="107" cy="14" r="2" fill="#f5a623"/><circle cx="100" cy="25" r="2" fill="#f5a623"/>
+        <line x1="93" y1="14" x2="100" y2="25" stroke="#f5a623" stroke-width="1.5"/><line x1="107" y1="14" x2="100" y2="25" stroke="#f5a623" stroke-width="1.5"/>
+      </svg>
+      <div class="sb-brand">Smart<span>Learn</span></div>
+    </div>
+    <nav class="sb-nav" id="sidebarNav"></nav>
+    <div class="sb-user">
+      <div class="user-av" id="sidebarAvatar">?</div>
+      <div class="user-meta">
+        <div class="user-name" id="sidebarName">—</div>
+        <div class="user-role" id="sidebarRole">—</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()" title="Déconnexion">⏻</button>
+    </div>
+  </aside>
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions" id="topbarActions"></div>
+    </div>
+    <div class="page-content fadein" id="pageContent">
+      <div class="empty-state"><div class="spin spin-nv" style="width:30px;height:30px;border-width:3px"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COURS -->
+<div class="modal-overlay" id="modalCours">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="modalCoursTitle">Nouveau cours</div><button class="modal-close" onclick="closeModal('modalCours')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">Titre *</label><input id="mc_titre" class="fi ni" placeholder="ex: Introduction à Python"></div>
+      <div class="fg"><label class="fl">Description</label><textarea id="mc_desc" class="fi ni" style="min-height:80px" placeholder="Décrivez le cours..."></textarea></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="fg"><label class="fl">Niveau *</label><select id="mc_niveau" class="fi"><option value="debutant">🌱 Débutant</option><option value="intermediaire">📘 Intermédiaire</option><option value="avance">🔥 Avancé</option></select></div>
+        <div class="fg"><label class="fl">Icône</label><input id="mc_icon" class="fi ni" value="📚" maxlength="4"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="mc_publie" style="width:16px;height:16px;accent-color:var(--navy)"><span class="fl" style="margin:0">Publier immédiatement</span></label>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalCours')">Annuler</button><button class="btn btn-primary" onclick="saveCours()" id="btnSaveCours">Créer</button></div>
+  </div>
+</div>
+
+<!-- MODAL MODULE -->
+<div class="modal-overlay" id="modalModule">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Nouveau module</div><button class="modal-close" onclick="closeModal('modalModule')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">Titre *</label><input id="mm_titre" class="fi ni" placeholder="ex: Introduction aux variables"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="fg"><label class="fl">Type</label><select id="mm_type" class="fi" onchange="updateModuleForm()"><option value="texte">📄 Texte</option><option value="video">🎬 Vidéo</option><option value="exercice">✏️ Exercice</option><option value="pdf">📎 PDF</option></select></div>
+        <div class="fg"><label class="fl">Durée (min)</label><input id="mm_duree" class="fi ni" type="number" placeholder="20" min="1"></div>
+      </div>
+      <div class="fg"><label class="fl" id="mm_contenu_label">Contenu</label><textarea id="mm_contenu" class="fi ni" style="min-height:90px" placeholder="Contenu du module..."></textarea></div>
+      <div class="fg"><label class="fl">Ordre</label><input id="mm_ordre" class="fi ni" type="number" value="1" min="1"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalModule')">Annuler</button><button class="btn btn-primary" onclick="saveModule()" id="btnSaveModule">Ajouter</button></div>
+  </div>
+</div>
+
+<!-- MODAL PDF -->
+<div class="modal-overlay" id="modalPdf">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">📎 Ajouter un PDF</div><button class="modal-close" onclick="closeModal('modalPdf')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">Nom du document</label><input id="pdf_nom" class="fi ni" placeholder="ex: Cours Chapitre 1"></div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('pdfFileInput').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="handleDrop(event)">
+        <div style="font-size:2.5rem;margin-bottom:.75rem">📤</div>
+        <div style="font-size:.85rem;color:var(--g600);font-weight:500" id="uploadZoneText">Cliquez ou glissez votre PDF ici</div>
+        <div style="font-size:.74rem;color:var(--g400);margin-top:.25rem">PDF uniquement · Max 20 MB</div>
+      </div>
+      <input type="file" id="pdfFileInput" accept=".pdf" style="display:none" onchange="handleFileSelect(event)">
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalPdf')">Annuler</button><button class="btn btn-gold" onclick="doUploadPdf()" id="btnUpload">Uploader</button></div>
+  </div>
+</div>
+
+<!-- MODAL CRÉER EXAMEN QCM -->
+<div class="modal-overlay" id="modalExamen">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header"><div class="modal-title">📝 Créer l'examen final QCM</div><button class="modal-close" onclick="closeModal('modalExamen')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label class="fl">Titre de l'examen *</label><input id="ex_titre" class="fi ni" placeholder="ex: Examen final — Introduction à Python"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+        <span style="font-size:.85rem;font-weight:600;color:var(--navy)">Questions QCM</span>
+        <button class="btn btn-outline btn-sm" onclick="addQuestion()">+ Ajouter une question</button>
+      </div>
+      <div id="questionsContainer"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalExamen')">Annuler</button><button class="btn btn-primary" onclick="saveExamen()" id="btnSaveExamen">Créer l'examen</button></div>
+  </div>
+</div>
+
+<!-- PDF VIEWER -->
+<div class="pdf-viewer-overlay" id="pdfViewer">
+  <div class="pdf-viewer-bar">
+    <div class="pdf-viewer-title" id="pdfViewerTitle">Document</div>
+    <div style="display:flex;gap:.75rem;align-items:center">
+      <a id="pdfDownloadBtn" href="#" download class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3)">⬇ Télécharger</a>
+      <button class="btn btn-sm" style="background:rgba(239,68,68,.2);color:#fca5a5;border:none" onclick="closePdfViewer()">✕ Fermer</button>
+    </div>
+  </div>
+  <iframe id="pdfFrame" class="pdf-viewer-frame" src="about:blank"></iframe>
+</div>
+
+<div id="toastContainer"></div>
+
+<script>
+const API = 'api.php';
+let currentUser = null;
+let token = localStorage.getItem('sl_token');
+let editingCourseId = null;
+let currentModuleCourseId = null;
+let currentPdfModuleId = null;
+let selectedPdfFile = null;
+let currentCoursId = null;
+let allCours = [];
+let filtreNiveau = 'tous';
+let currentExamenCoursId = null;
+let qcmReponses = {};
+let questionCounter = 0;
+
+// INIT
+(async function() {
+  if (token) {
+    try { const u = await api('auth/me'); loginSuccess(u); }
+    catch(e) { localStorage.removeItem('sl_token'); token = null; }
+  }
+})();
+
+// API
+async function api(endpoint, options) {
+  options = options || {};
+  const headers = options.headers || {};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  if (options.json) {
+    headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(options.json);
+    delete options.json;
+  }
+  const res = await fetch(API + '?' + endpoint, Object.assign({}, options, {headers: headers}));
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || 'Erreur');
+  return data.data;
+}
+
+// AUTH
+function showAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(function(t,i) {
+    t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1));
+  });
+  document.getElementById('tabLogin').style.display = tab==='login' ? '' : 'none';
+  document.getElementById('tabRegister').style.display = tab==='register' ? '' : 'none';
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { toast('Email et mot de passe requis', 'error'); return; }
+  const btn = document.getElementById('btnLogin');
+  btn.innerHTML = '<span class="spin"></span> Connexion…'; btn.disabled = true;
+  try {
+    const data = await api('auth/connexion', {method:'POST', json:{email:email, mot_de_passe:pass}});
+    token = data.token; localStorage.setItem('sl_token', token);
+    loginSuccess(data.user);
+  } catch(e) { toast(e.message, 'error'); }
+  finally { btn.innerHTML = 'Se connecter'; btn.disabled = false; }
+}
+
+async function doRegister() {
+  const nom = document.getElementById('regNom').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  if (!nom || !email || !pass) { toast('Tous les champs sont requis', 'error'); return; }
+  if (pass.length < 6) { toast('Mot de passe trop court (6 min)', 'error'); return; }
+  const btn = document.getElementById('btnRegister');
+  btn.innerHTML = '<span class="spin"></span>'; btn.disabled = true;
+  try {
+    const data = await api('auth/inscription', {method:'POST', json:{nom:nom, email:email, mot_de_passe:pass}});
+    token = data.token; localStorage.setItem('sl_token', token);
+    loginSuccess(data.user);
+    toast('Bienvenue sur SmartLearn ! 🎉', 'success');
+  } catch(e) { toast(e.message, 'error'); }
+  finally { btn.innerHTML = 'Créer mon compte'; btn.disabled = false; }
+}
+
+function loginSuccess(user) {
+  currentUser = user;
+  document.getElementById('authPage').style.display = 'none';
+  document.getElementById('appPage').classList.add('active');
+  document.getElementById('sidebarAvatar').textContent = user.nom[0].toUpperCase();
+  document.getElementById('sidebarName').textContent = user.nom;
+  updateSidebarRole();
+  buildNav();
+  goto(user.role === 'enseignant' ? 'dash-prof' : 'dashboard');
+}
+
+function updateSidebarRole() {
+  const niv = currentUser.niveau || 'debutant';
+  const nivL = niv==='debutant'?'Débutant':niv==='intermediaire'?'Intermédiaire':'Avancé';
+  document.getElementById('sidebarRole').textContent = currentUser.role==='enseignant' ? '👨‍🏫 Enseignant' : '🎓 Niveau : '+nivL;
+}
+
+function doLogout() {
+  localStorage.removeItem('sl_token'); token = null; currentUser = null;
+  document.getElementById('appPage').classList.remove('active');
+  document.getElementById('authPage').style.display = '';
+  toast('À bientôt !', 'info');
+}
+
+// NAV
+const NAV_ETU = [
+  {id:'dashboard',       icon:'⊞', label:'Tableau de bord'},
+  {id:'catalogue',       icon:'📚', label:'Explorer les cours'},
+  {id:'mes-cours',       icon:'🎓', label:'Mes cours'},
+  {id:'mes-examens',     icon:'📝', label:'Mes examens'},
+  {id:'progression',     icon:'📈', label:'Ma progression'},
+  {id:'recommandations', icon:'🤖', label:'Recommandations IA'},
+];
+const NAV_PROF = [
+  {id:'dash-prof',       icon:'⊞', label:'Tableau de bord'},
+  {id:'mes-cours-prof',  icon:'📚', label:'Mes cours'},
+  {id:'etudiants',       icon:'👥', label:'Étudiants'},
+];
+
+function buildNav() {
+  const nav = currentUser.role==='enseignant' ? NAV_PROF : NAV_ETU;
+  document.getElementById('sidebarNav').innerHTML = nav.map(function(n) {
+    return '<button class="nav-item" id="nav_'+n.id+'" onclick="goto(\''+n.id+'\')">' +
+      '<span style="font-size:.95rem;width:18px;text-align:center;flex-shrink:0">'+n.icon+'</span>'+n.label+'</button>';
+  }).join('');
+}
+
+function setActive(id) {
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  var el = document.getElementById('nav_'+id);
+  if (el) el.classList.add('active');
+}
+
+function setTopBar(title, actions) {
+  document.getElementById('topbarTitle').textContent = title;
+  document.getElementById('topbarActions').innerHTML = actions || '';
+}
+
+async function goto(page) {
+  setActive(page);
+  const el = document.getElementById('pageContent');
+  el.innerHTML = '<div class="empty-state"><div class="spin spin-nv" style="width:28px;height:28px;border-width:3px"></div></div>';
+  try {
+    if      (page==='dashboard')       await renderDashboard(el);
+    else if (page==='dash-prof')       await renderDashProf(el);
+    else if (page==='catalogue')       await renderCatalogue(el);
+    else if (page==='mes-cours')       await renderMesCours(el);
+    else if (page==='mes-examens')     await renderMesExamens(el);
+    else if (page==='progression')     await renderProgression(el);
+    else if (page==='recommandations') await renderRecommandations(el);
+    else if (page==='mes-cours-prof')  await renderMesCoursProf(el);
+    else if (page==='etudiants')       await renderEtudiants(el);
+    el.classList.remove('fadein'); void el.offsetWidth; el.classList.add('fadein');
+  } catch(e) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">'+e.message+'</div></div>';
+  }
+}
+
+// HELPERS
+function nivBadge(n) {
+  const cls = n==='debutant'?'badge-d':n==='intermediaire'?'badge-i':'badge-a';
+  const lbl = n==='debutant'?'🌱 Débutant':n==='intermediaire'?'📘 Intermédiaire':'🔥 Avancé';
+  return '<span class="badge '+cls+'">'+lbl+'</span>';
+}
+function nivLabel(n) { return n==='debutant'?'Débutant':n==='intermediaire'?'Intermédiaire':'Avancé'; }
+function scoreColor(s) { return +s>=80?'#16a34a':+s>=50?'#d97706':'#dc2626'; }
+
+function statCard(icon, val, lbl, color) {
+  return '<div class="stat-card"><div style="font-size:1.5rem;margin-bottom:.5rem">'+icon+'</div>' +
+    '<div class="stat-val" style="'+(color?'color:'+color+';':'')+'">'+(String(val).length>10?'<span style="font-size:1.1rem">'+val+'</span>':val)+'</div>' +
+    '<div class="stat-lbl">'+lbl+'</div></div>';
+}
+
+// ── DASHBOARD ÉTUDIANT ─────────────────────────────────────────────────────
+async function renderDashboard(el) {
+  setTopBar('Tableau de bord');
+  const inscrits = await api('inscriptions');
+  const prog = await api('progression');
+  const avg = prog.length ? Math.round(prog.reduce(function(s,p){return s+(+p.pourcentage);},0)/prog.length) : 0;
+  const niv = currentUser.niveau||'debutant';
+  const nColors = {debutant:'#16a34a',intermediaire:'#d97706',avance:'#dc2626'};
+
+  el.innerHTML =
+    '<div class="stats-grid">' +
+    statCard('📚', inscrits.length, 'Cours suivis') +
+    statCard('📈', avg+'%', 'Progression moyenne') +
+    statCard('🎯', nivLabel(niv), 'Niveau IA actuel', nColors[niv]) +
+    statCard('✅', prog.filter(function(p){return +p.pourcentage>=100;}).length, 'Cours complétés') +
+    '</div>' +
+    '<div class="grid-2" style="gap:1.5rem">' +
+    '<div>' +
+      '<div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:1rem">📖 Mes cours en cours</div>' +
+      (inscrits.length===0 ?
+        '<div class="empty-state" style="padding:2rem"><div class="empty-icon">🎓</div><div class="empty-text">Pas encore inscrit à un cours</div>' +
+        '<button class="btn btn-primary" style="margin-top:1rem" onclick="goto(\'catalogue\')">Explorer les cours</button></div>' :
+        inscrits.slice(0,4).map(function(c) {
+          return '<div class="cours-card" style="margin-bottom:.75rem" onclick="showCoursDetail('+c.id+')">' +
+            '<div style="display:flex;justify-content:space-between">' +(c.icon||'📚')+' '+nivBadge(c.niveau)+'</div>' +
+            '<div class="cours-title">'+c.titre+'</div>' +
+            '<div><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--g400);margin-bottom:.4rem">' +
+            '<span>Progression</span><span style="font-weight:700;color:var(--navy)">'+Math.round(+c.progression)+'%</span></div>' +
+            '<div class="progress-bar"><div class="progress-fill" style="width:'+Math.round(+c.progression)+'%"></div></div></div></div>';
+        }).join('')
+      ) +
+    '</div>' +
+    '<div>' +
+      '<div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:1rem">🤖 Recommandations IA</div>' +
+      '<div id="recoZone"><div class="spin spin-nv" style="display:block;margin:1rem auto;width:24px;height:24px;border-width:2px"></div></div>' +
+    '</div>' +
+    '</div>';
+
+  api('recommandations').then(function(data) {
+    var z = document.getElementById('recoZone'); if (!z) return;
+    var r = data.recommandations||[];
+    z.innerHTML = r.length ? r.map(function(c) {
+      return '<div class="cours-card" style="margin-bottom:.75rem" onclick="showCoursDetail('+c.id+')">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">'+(c.icon||'📚') +
+        '<div style="display:flex;gap:.4rem">'+nivBadge(c.niveau)+'<span class="ia-score">⭐ '+c.score_pertinence+'%</span></div></div>' +
+        '<div class="cours-title">'+c.titre+'</div>' +
+        '<div class="cours-meta"><span>👨‍🏫 '+(c.enseignant_nom||'—')+'</span></div>' +
+        '<button class="btn btn-gold btn-sm" style="margin-top:.5rem;width:100%" onclick="event.stopPropagation();inscrire('+c.id+')">S\'inscrire →</button></div>';
+    }).join('') :
+    '<div class="empty-state" style="padding:2rem"><div class="empty-icon">🤖</div><div class="empty-text">Inscrivez-vous à des cours pour obtenir des recommandations</div></div>';
+  }).catch(function(){});
+}
+
+// ── MES EXAMENS (onglet dédié étudiant) ────────────────────────────────────
+async function renderMesExamens(el) {
+  setTopBar('Mes examens 📝');
+  const inscrits = await api('inscriptions');
+
+  // Récupérer les cours avec examen
+  const coursAvecExamen = inscrits.filter(function(c) { return c.a_examen; });
+
+  if (coursAvecExamen.length === 0) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div>' +
+      '<div class="empty-text">Aucun examen disponible pour l\'instant</div>' +
+      '<div style="font-size:.85rem;color:var(--g400);margin-top:.5rem">Inscrivez-vous à des cours qui ont un examen final</div>' +
+      '<button class="btn btn-primary" style="margin-top:1rem" onclick="goto(\'catalogue\')">Explorer les cours</button></div>';
+    return;
+  }
+
+  // Pour chaque cours avec examen, récupérer la progression
+  let html = '<div style="margin-bottom:1.5rem;padding:1rem 1.25rem;background:linear-gradient(135deg,rgba(245,166,35,.08),rgba(26,58,92,.04));border-radius:var(--rlg);border:1px solid rgba(245,166,35,.2)">' +
+    '<div style="display:flex;align-items:center;gap:.75rem">' +
+    '<span style="font-size:1.5rem">🤖</span>' +
+    '<div><div style="font-weight:700;color:var(--navy)">Comment fonctionne l\'IA ?</div>' +
+    '<div style="font-size:.83rem;color:var(--g600);margin-top:.2rem">Votre niveau est mis à jour après chaque examen : Score &lt; 50% → Débutant · 50-80% → Intermédiaire · &gt; 80% → Avancé</div></div></div></div>';
+
+  html += '<div style="display:flex;flex-direction:column;gap:1rem">';
+
+  for (var i = 0; i < coursAvecExamen.length; i++) {
+    var c = coursAvecExamen[i];
+    var tousModulesVus = false;
+    var nbModules = c.nb_modules || 0;
+    var progress = Math.round(+c.progression);
+    tousModulesVus = nbModules > 0 && progress === 100;
+
+    var scoreHtml = '';
+    if (c.mon_score != null) {
+      var sc = Math.round(+c.mon_score);
+      scoreHtml = '<div style="display:flex;align-items:center;gap:.75rem;margin-top:.5rem;padding:.75rem 1rem;background:var(--g50);border-radius:var(--rsm)">' +
+        '<span style="font-size:1.5rem">📊</span>' +
+        '<div><div style="font-size:.8rem;color:var(--g600);margin-bottom:.2rem">Votre score</div>' +
+        '<div style="font-size:1.5rem;font-weight:800;font-family:Fraunces,serif;color:'+scoreColor(sc)+'">'+sc+'%</div></div>' +
+        '<div style="margin-left:auto">' +
+        (sc>=80?'<span class="badge badge-a">🔥 Excellent</span>':sc>=50?'<span class="badge badge-i">👍 Réussi</span>':'<span class="badge badge-d">📚 À améliorer</span>') +
+        '</div></div>';
+    }
+
+    var btnHtml = '';
+    if (c.mon_score != null) {
+      btnHtml = '<button class="btn btn-outline btn-sm" onclick="showCoursDetail('+c.id+')">Voir le cours</button>';
+    } else if (tousModulesVus) {
+      btnHtml = '<button class="btn btn-primary" onclick="lancerExamen('+c.id+')">📝 Passer l\'examen →</button>';
+    } else {
+      btnHtml = '<button class="btn btn-outline" disabled title="Terminez tous les modules d\'abord">🔒 Modules à compléter ('+(progress)+'%)</button>';
+    }
+
+    html += '<div class="card" style="border-left:4px solid '+(c.mon_score!=null?(+c.mon_score>=50?'var(--green)':'var(--red)'):tousModulesVus?'var(--gold)':'var(--g200)')+'">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap">' +
+      '<div style="flex:1">' +
+      '<div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem">' +
+      '<span style="font-size:1.5rem">'+(c.icon||'📚')+'</span>' +
+      '<div><div style="font-weight:700;font-size:1rem;color:var(--navy)">'+c.titre+'</div>' +
+      '<div style="font-size:.8rem;color:var(--g400);margin-top:.2rem">'+nivBadge(c.niveau)+' · '+nbModules+' modules</div></div></div>' +
+      (c.mon_score==null ? '<div style="margin-bottom:.75rem"><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--g400);margin-bottom:.3rem"><span>Modules complétés</span><span style="font-weight:700">'+progress+'%</span></div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:'+progress+'%"></div></div>' +
+      (tousModulesVus?'<div style="font-size:.78rem;color:var(--green);margin-top:.4rem;font-weight:500">✅ Tous les modules terminés — vous pouvez passer l\'examen !</div>':'<div style="font-size:.78rem;color:var(--g400);margin-top:.4rem">Terminez tous les modules pour débloquer l\'examen</div>') +
+      '</div>' : '') +
+      scoreHtml + '</div>' +
+      '<div style="flex-shrink:0">'+btnHtml+'</div>' +
+      '</div></div>';
+  }
+
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+async function lancerExamen(coursId) {
+  const el = document.getElementById('pageContent');
+  el.innerHTML = '<div class="empty-state"><div class="spin spin-nv" style="width:28px;height:28px;border-width:3px"></div></div>';
+  try {
+    const examenInfo = await api('cours/'+coursId+'/examen');
+    const examen = await api('examens/'+examenInfo.id);
+    qcmReponses = {};
+    const letters = ['A','B','C','D','E'];
+    setTopBar('📝 '+examen.titre, '');
+
+    el.innerHTML =
+      '<div style="max-width:720px">' +
+      '<button class="btn btn-outline btn-sm" onclick="goto(\'mes-examens\')" style="margin-bottom:1.25rem">← Retour aux examens</button>' +
+      '<div class="card" style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">' +
+      '<div><div style="font-weight:700;font-size:1rem;color:var(--navy)">'+examen.titre+'</div>' +
+      '<div style="font-size:.82rem;color:var(--g600);margin-top:.2rem">'+examen.questions.length+' questions · Lisez bien chaque question avant de répondre</div></div>' +
+      '<div style="font-size:.85rem;font-weight:600;color:var(--g400)" id="qcmProgress">0 / '+examen.questions.length+' répondues</div></div>' +
+      examen.questions.map(function(q, qi) {
+        return '<div class="card" style="margin-bottom:1rem">' +
+          '<div style="font-size:.75rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.5rem">Question '+(qi+1)+' / '+examen.questions.length+'</div>' +
+          '<div style="font-size:1rem;font-weight:600;color:var(--navy);margin-bottom:1rem;line-height:1.4">'+q.enonce+'</div>' +
+          q.choix.map(function(c, ci) {
+            return '<div class="option" id="qopt_'+q.id+'_'+ci+'" onclick="selectQcm('+q.id+','+ci+','+examen.questions.length+')">' +
+              '<div class="option-letter">'+letters[ci]+'</div>' +
+              '<div style="font-size:.88rem">'+c+'</div></div>';
+          }).join('') + '</div>';
+      }).join('') +
+      '<div style="text-align:center;margin-top:1.5rem;padding:1rem;background:#fff;border-radius:var(--rlg);border:1px solid var(--g100)">' +
+      '<div style="font-size:.85rem;color:var(--g600);margin-bottom:1rem">Vérifiez vos réponses avant de soumettre — vous ne pourrez plus modifier.</div>' +
+      '<button class="btn btn-primary" style="padding:.8rem 2.5rem;font-size:1rem" onclick="soumettreQcm('+examen.id+','+coursId+')" id="btnSoumettreQcm">Soumettre mes réponses →</button>' +
+      '</div></div>';
+
+    el.classList.remove('fadein'); void el.offsetWidth; el.classList.add('fadein');
+  } catch(e) { toast(e.message, 'error'); goto('mes-examens'); }
+}
+
+function selectQcm(qid, cidx, total) {
+  document.querySelectorAll('[id^="qopt_'+qid+'_"]').forEach(function(el) { el.classList.remove('selected'); });
+  document.getElementById('qopt_'+qid+'_'+cidx).classList.add('selected');
+  qcmReponses[qid] = cidx;
+  var prog = document.getElementById('qcmProgress');
+  if (prog) prog.textContent = Object.keys(qcmReponses).length+' / '+total+' répondues';
+}
+
+async function soumettreQcm(examId, coursId) {
+  const btn = document.getElementById('btnSoumettreQcm');
+  if (!btn) return;
+  btn.innerHTML = '<span class="spin"></span> Correction en cours…'; btn.disabled = true;
+  try {
+    const data = await api('examens/'+examId+'/soumettre', {method:'POST', json:{reponses:qcmReponses}});
+    currentUser.niveau = data.nouveau_niveau;
+    updateSidebarRole();
+    afficherResultats(data, coursId);
+  } catch(e) { toast(e.message, 'error'); btn.innerHTML='Soumettre mes réponses →'; btn.disabled=false; }
+}
+
+function afficherResultats(data, coursId) {
+  const el = document.getElementById('pageContent');
+  const sc = data.score;
+  const sColor = scoreColor(sc);
+  const nColors = {debutant:'#16a34a',intermediaire:'#d97706',avance:'#dc2626'};
+  const nLabels = {debutant:'🌱 Débutant',intermediaire:'📘 Intermédiaire',avance:'🔥 Avancé'};
+  const letters = ['A','B','C','D','E'];
+  setTopBar('Résultats de l\'examen', '');
+
+  el.innerHTML =
+    '<div style="max-width:720px">' +
+    // Bandeau score
+    '<div style="border-radius:var(--rlg);padding:2rem;text-align:center;margin-bottom:1.5rem;background:'+(+sc>=50?'rgba(34,197,94,.06);border:2px solid rgba(34,197,94,.25)':'rgba(239,68,68,.06);border:2px solid rgba(239,68,68,.2)')+'">' +
+    '<div style="font-size:.85rem;font-weight:600;color:var(--g600);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.05em">VOTRE SCORE</div>' +
+    '<div style="font-size:4rem;font-weight:800;font-family:Fraunces,serif;color:'+sColor+';line-height:1">'+sc+'%</div>' +
+    '<div style="font-size:1rem;color:var(--g600);margin:.75rem 0">'+data.bonnes+' bonnes réponses sur '+data.total+'</div>' +
+    '<div style="font-size:.95rem;font-weight:600;color:'+(+sc>=50?'var(--green)':'var(--red)')+'">'+( +sc>=50?'✅ Examen réussi !':'❌ Examen non réussi')+'</div>' +
+    '</div>' +
+
+    // Mise à jour niveau IA
+    '<div style="background:#fff;border-radius:var(--rlg);border:1px solid var(--g100);padding:1.25rem;margin-bottom:1.5rem">' +
+    '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">' +
+    '<span style="font-size:2rem">🤖</span>' +
+    '<div style="flex:1">' +
+    '<div style="font-weight:700;color:var(--navy);margin-bottom:.25rem">Votre niveau IA a été mis à jour</div>' +
+    '<div style="font-size:1.5rem;font-weight:800;font-family:Fraunces,serif;color:'+nColors[data.nouveau_niveau]+'">'+nLabels[data.nouveau_niveau]+'</div>' +
+    '<div style="font-size:.82rem;color:var(--g600);margin-top:.25rem">Score &lt; 50% → Débutant · 50-80% → Intermédiaire · &gt; 80% → Avancé</div>' +
+    '</div></div>' +
+    '</div>' +
+
+    // Recommandations
+    (data.recommandations && data.recommandations.length ?
+      '<div style="background:#fff;border-radius:var(--rlg);border:1px solid rgba(245,166,35,.25);padding:1.25rem;margin-bottom:1.5rem">' +
+      '<div style="font-weight:700;color:var(--navy);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem"><span>⭐</span> L\'IA vous recommande ces cours pour progresser</div>' +
+      '<div class="grid-3">' + data.recommandations.map(function(c) {
+        return '<div class="cours-card" onclick="showCoursDetail('+c.id+')" style="padding:1rem">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
+          '<span style="font-size:1.5rem">'+(c.icon||'📚')+'</span>' +
+          '<span class="ia-score">'+c.score_pertinence+'%</span></div>' +
+          '<div class="cours-title" style="font-size:.88rem">'+c.titre+'</div>' +
+          '<div>'+nivBadge(c.niveau)+'</div>' +
+          '<button class="btn btn-gold btn-sm" style="width:100%" onclick="event.stopPropagation();inscrire('+c.id+')">S\'inscrire</button></div>';
+      }).join('')+'</div></div>' : '') +
+
+    // Correction détaillée
+    '<div style="font-weight:700;color:var(--navy);margin-bottom:1rem;font-size:1rem">📋 Correction détaillée</div>' +
+    '<div style="display:flex;flex-direction:column;gap:.75rem">' +
+    data.detail.map(function(d, i) {
+      return '<div style="background:#fff;border-radius:var(--r);border:1px solid '+(d.correct?'rgba(34,197,94,.3)':'rgba(239,68,68,.25)')+';padding:1rem">' +
+        '<div style="display:flex;align-items:flex-start;gap:.75rem">' +
+        '<span style="font-size:1.2rem;flex-shrink:0">'+(d.correct?'✅':'❌')+'</span>' +
+        '<div style="flex:1">' +
+        '<div style="font-weight:600;font-size:.9rem;color:var(--navy);margin-bottom:.65rem">Q'+(i+1)+'. '+d.question+'</div>' +
+        d.choix.map(function(c, ci) {
+          var isBonne = ci===d.bonne_reponse;
+          var isEtu = ci===d.reponse_etudiant;
+          var bg = isBonne?'rgba(34,197,94,.1)':isEtu&&!d.correct?'rgba(239,68,68,.08)':'var(--g50)';
+          var border = isBonne?'rgba(34,197,94,.3)':isEtu&&!d.correct?'rgba(239,68,68,.2)':'var(--g100)';
+          return '<div style="display:flex;align-items:center;gap:.5rem;padding:.4rem .65rem;border-radius:var(--rsm);margin-bottom:.3rem;background:'+bg+';border:1px solid '+border+'">' +
+            '<span style="font-size:.72rem;font-weight:700;width:18px;flex-shrink:0;color:var(--g600)">'+letters[ci]+'</span>' +
+            '<span style="font-size:.85rem;flex:1">'+c+'</span>' +
+            (isBonne?'<span style="font-size:.72rem;font-weight:700;color:var(--green);flex-shrink:0">✓ Bonne réponse</span>':'') +
+            (isEtu&&!d.correct?'<span style="font-size:.72rem;font-weight:700;color:var(--red);flex-shrink:0">Votre réponse</span>':'') +
+            '</div>';
+        }).join('')+'</div></div></div>';
+    }).join('')+'</div>' +
+
+    '<div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap">' +
+    '<button class="btn btn-outline" onclick="goto(\'mes-examens\')">← Mes examens</button>' +
+    '<button class="btn btn-primary" onclick="goto(\'recommandations\')">🤖 Voir toutes les recommandations</button>' +
+    '</div></div>';
+
+  el.classList.remove('fadein'); void el.offsetWidth; el.classList.add('fadein');
+}
+
+// ── CATALOGUE ─────────────────────────────────────────────────────────────
+async function renderCatalogue(el) {
+  setTopBar('Explorer les cours');
+  allCours = await api('cours'); filtreNiveau = 'tous';
+  el.innerHTML =
+    '<div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap">' +
+    '<div style="position:relative;flex:1;min-width:200px;max-width:360px"><span style="position:absolute;left:.85rem;top:50%;transform:translateY(-50%);color:var(--g400)">🔍</span>' +
+    '<input style="width:100%;padding:.65rem .85rem .65rem 2.4rem;border:1.5px solid var(--g200);border-radius:var(--rsm);font-family:inherit;font-size:.87rem;outline:none;background:#fff" id="searchInput" placeholder="Rechercher…" oninput="renderCoursGrid()"></div>' +
+    ['tous','debutant','intermediaire','avance'].map(function(f) {
+      var lbl = f==='tous'?'Tous':f==='debutant'?'🌱 Débutant':f==='intermediaire'?'📘 Intermédiaire':'🔥 Avancé';
+      return '<button style="padding:.6rem 1rem;border-radius:var(--rsm);border:1.5px solid '+(f==='tous'?'var(--navy)':'var(--g200)')+';background:'+(f==='tous'?'var(--navy)':'#fff')+';font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;color:'+(f==='tous'?'#fff':'var(--g600)')+';" onclick="setFiltre(\''+f+'\',this)">'+lbl+'</button>';
+    }).join('') + '</div><div id="coursGrid"></div>';
+  renderCoursGrid();
+}
+
+function setFiltre(f, btn) {
+  filtreNiveau = f;
+  document.querySelectorAll('[onclick^="setFiltre"]').forEach(function(b) {
+    b.style.background='#fff'; b.style.color='var(--g600)'; b.style.borderColor='var(--g200)';
+  });
+  btn.style.background='var(--navy)'; btn.style.color='#fff'; btn.style.borderColor='var(--navy)';
+  renderCoursGrid();
+}
+
+function renderCoursGrid() {
+  var inp = document.getElementById('searchInput');
+  var q = inp ? inp.value.toLowerCase() : '';
+  var list = allCours.filter(function(c) {
+    return (filtreNiveau==='tous'||c.niveau===filtreNiveau) &&
+      (c.titre.toLowerCase().indexOf(q)>=0||(c.description||'').toLowerCase().indexOf(q)>=0);
+  });
+  var el = document.getElementById('coursGrid'); if (!el) return;
+  el.innerHTML = list.length ?
+    '<div class="grid-3">'+list.map(function(c) {
+      return '<div class="cours-card" onclick="showCoursDetail('+c.id+')">' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
+        '<span style="font-size:2rem">'+(c.icon||'📚')+'</span>'+nivBadge(c.niveau)+'</div>' +
+        '<div class="cours-title">'+c.titre+'</div>' +
+        '<div class="cours-desc">'+(c.description||'')+'</div>' +
+        '<div class="cours-meta"><span>👨‍🏫 '+(c.enseignant_nom||'—')+'</span><span>📦 '+(c.nb_modules||0)+' modules</span>' +
+        (c.a_examen?'<span style="color:var(--gold-dark)">📝 Avec examen</span>':'')+
+        '</div></div>';
+    }).join('')+'</div>' :
+    '<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Aucun cours trouvé</div></div>';
+}
+
+// ── MES COURS ──────────────────────────────────────────────────────────────
+async function renderMesCours(el) {
+  setTopBar('Mes cours');
+  const cours = await api('inscriptions');
+  el.innerHTML = cours.length ?
+    '<div class="grid-3">'+cours.map(function(c) {
+      return '<div class="cours-card" onclick="showCoursDetail('+c.id+')">' +
+        '<div style="display:flex;justify-content:space-between">'+(c.icon||'📚')+' '+nivBadge(c.niveau)+'</div>' +
+        '<div class="cours-title">'+c.titre+'</div>' +
+        '<div><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--g400);margin-bottom:.35rem"><span>Progression</span><span style="font-weight:700;color:var(--navy)">'+Math.round(+c.progression)+'%</span></div>' +
+        '<div class="progress-bar"><div class="progress-fill" style="width:'+Math.round(+c.progression)+'%"></div></div></div>' +
+        '<div class="cours-meta"><span>👨‍🏫 '+(c.enseignant_nom||'—')+'</span><span>📦 '+(c.nb_modules||0)+' modules</span>' +
+        (c.a_examen?(c.mon_score!=null?'<span style="color:var(--green);font-weight:600">✅ Score : '+Math.round(+c.mon_score)+'%</span>':'<span style="color:var(--gold-dark)">📝 Examen disponible</span>'):'') +
+        '</div></div>';
+    }).join('')+'</div>' :
+    '<div class="empty-state"><div class="empty-icon">🎓</div><div class="empty-text">Pas encore inscrit à un cours</div>' +
+    '<button class="btn btn-primary" style="margin-top:1rem" onclick="goto(\'catalogue\')">Explorer les cours</button></div>';
+}
+
+// ── PROGRESSION ────────────────────────────────────────────────────────────
+async function renderProgression(el) {
+  setTopBar('Ma progression');
+  const prog = await api('progression');
+  const avg = prog.length ? Math.round(prog.reduce(function(s,p){return s+(+p.pourcentage);},0)/prog.length) : 0;
+  el.innerHTML =
+    '<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">' +
+    statCard('📊', avg+'%', 'Progression moyenne') +
+    statCard('📚', prog.length, 'Cours suivis') +
+    statCard('✅', prog.filter(function(p){return +p.pourcentage>=100;}).length, 'Cours complétés') +
+    '</div>' +
+    '<div class="table-card"><div class="table-header"><div class="table-title">📈 Progression par cours</div></div>' +
+    (prog.length ?
+      '<table><thead><tr><th>Cours</th><th>Niveau</th><th>Progression</th><th>Modules vus</th></tr></thead><tbody>' +
+      prog.map(function(p) {
+        return '<tr onclick="showCoursDetail('+p.id+')" style="cursor:pointer">' +
+          '<td><strong>'+(p.icon||'📚')+' '+p.titre+'</strong></td>' +
+          '<td>'+nivBadge(p.niveau)+'</td>' +
+          '<td style="min-width:200px"><div style="display:flex;align-items:center;gap:.75rem"><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:'+Math.round(+p.pourcentage)+'%"></div></div>' +
+          '<span style="font-size:.82rem;font-weight:700;color:var(--navy)">'+Math.round(+p.pourcentage)+'%</span></div></td>' +
+          '<td style="color:var(--g400)">'+p.modules_vus+' / '+p.nb_modules+'</td></tr>';
+      }).join('')+'</tbody></table>' :
+      '<div class="empty-state" style="padding:2rem"><div class="empty-text">Inscrivez-vous à des cours pour voir votre progression</div></div>'
+    )+'</div>';
+}
+
+// ── RECOMMANDATIONS ────────────────────────────────────────────────────────
+async function renderRecommandations(el) {
+  setTopBar('Recommandations IA 🤖');
+  const data = await api('recommandations');
+  const niv = data.niveau;
+  const nColors = {debutant:'#16a34a',intermediaire:'#d97706',avance:'#dc2626'};
+  el.innerHTML =
+    '<div class="card" style="margin-bottom:1.5rem;border-left:4px solid var(--gold)">' +
+    '<div style="display:flex;align-items:center;gap:.75rem"><span style="font-size:1.8rem">🤖</span>' +
+    '<div><div style="font-weight:700;color:var(--navy)">Votre niveau actuel : <span style="color:'+nColors[niv]+'">'+nivLabel(niv)+'</span></div>' +
+    '<div style="font-size:.83rem;color:var(--g600);margin-top:.2rem">L\'IA analyse vos scores et adapte les recommandations à votre niveau. Score = 60% compatibilité niveau + 40% popularité.</div>' +
+    '</div></div></div>' +
+    (data.recommandations.length ?
+      '<div class="grid-3">'+data.recommandations.map(function(c) {
+        return '<div class="cours-card" onclick="showCoursDetail('+c.id+')">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start"><span style="font-size:2rem">'+(c.icon||'📚')+'</span>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem">'+nivBadge(c.niveau)+'<span class="ia-score">⭐ '+c.score_pertinence+'%</span></div></div>' +
+          '<div class="cours-title">'+c.titre+'</div><div class="cours-desc">'+(c.description||'')+'</div>' +
+          '<div class="cours-meta"><span>👨‍🏫 '+(c.enseignant_nom||'—')+'</span><span>📦 '+(c.nb_modules||0)+' modules</span></div>' +
+          '<button class="btn btn-gold btn-sm" style="width:100%;margin-top:.5rem" onclick="event.stopPropagation();inscrire('+c.id+')">S\'inscrire →</button></div>';
+      }).join('')+'</div>' :
+      '<div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">Vous êtes déjà inscrit à tous les cours disponibles !</div></div>'
+    );
+}
+
+// ── DASHBOARD PROF ─────────────────────────────────────────────────────────
+async function renderDashProf(el) {
+  setTopBar('Tableau de bord', '<button class="btn btn-primary btn-sm" onclick="openCreateCours()">+ Nouveau cours</button>');
+  const data = await api('enseignant/tableau-de-bord');
+  const s = data.stats;
+  el.innerHTML =
+    '<div class="stats-grid">' +
+    statCard('📚', s.nb_cours, 'Cours créés') +
+    statCard('👥', s.nb_etudiants, 'Étudiants inscrits') +
+    statCard('📦', s.nb_modules, 'Modules créés') +
+    statCard('📈', s.avg_progression+'%', 'Progression moyenne') +
+    '</div>' +
+    '<div class="grid-2" style="gap:1.5rem">' +
+    '<div class="table-card"><div class="table-header"><div class="table-title">📚 Mes cours récents</div>' +
+    '<button class="btn btn-outline btn-sm" onclick="goto(\'mes-cours-prof\')">Voir tout →</button></div>' +
+    '<table><thead><tr><th>Cours</th><th>Niveau</th><th>Étudiants</th><th>Examen</th></tr></thead><tbody>' +
+    data.mes_cours.slice(0,5).map(function(c) {
+      return '<tr onclick="showCoursDetail('+c.id+')" style="cursor:pointer">' +
+        '<td><strong>'+(c.icon||'📚')+' '+c.titre.substring(0,28)+'</strong></td>' +
+        '<td>'+nivBadge(c.niveau)+'</td><td>'+c.nb_etudiants+'</td>' +
+        '<td>'+(c.a_examen?'<span style="color:var(--green)">✅</span>':'<span style="color:var(--g400)">—</span>')+'</td></tr>';
+    }).join('')+'</tbody></table></div>' +
+    '<div class="table-card"><div class="table-header"><div class="table-title">🏆 Top étudiants</div></div>' +
+    '<div style="padding:1rem">'+
+    (data.top_etudiants.length ? data.top_etudiants.map(function(u,i) {
+      return '<div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">' +
+        '<div style="width:28px;height:28px;border-radius:50%;background:'+(i===0?'var(--gold)':'var(--g200)')+';display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:'+(i===0?'#fff':'var(--g600)')+'">'+(i+1)+'</div>' +
+        '<div style="flex:1"><div style="font-size:.85rem;font-weight:600">'+u.nom+'</div>' +
+        '<div class="progress-bar progress-gold" style="margin-top:.3rem"><div class="progress-fill" style="width:'+u.avg_prog+'%"></div></div></div>' +
+        '<span style="font-size:.82rem;font-weight:700;color:var(--navy)">'+u.avg_prog+'%</span></div>';
+    }).join('') : '<div class="empty-state" style="padding:1rem"><div class="empty-text">Aucune donnée</div></div>') +
+    '</div></div></div>';
+}
+
+// ── MES COURS PROF ─────────────────────────────────────────────────────────
+async function renderMesCoursProf(el) {
+  setTopBar('Mes cours', '<button class="btn btn-primary btn-sm" onclick="openCreateCours()">+ Nouveau cours</button>');
+  const cours = await api('cours');
+  el.innerHTML = cours.length ?
+    '<div class="table-card"><table><thead><tr><th>Cours</th><th>Niveau</th><th>Modules</th><th>Étudiants</th><th>Examen</th><th>Actions</th></tr></thead><tbody>' +
+    cours.map(function(c) {
+      return '<tr><td><strong>'+(c.icon||'📚')+' '+c.titre+'</strong>' +
+        '<div style="font-size:.75rem;color:var(--g400)">'+(c.description||'').substring(0,50)+'</div></td>' +
+        '<td>'+nivBadge(c.niveau)+'</td>' +
+        '<td><strong>'+(c.nb_modules||0)+'</strong> <button class="btn btn-sm btn-outline" onclick="openAddModule('+c.id+')">+</button></td>' +
+        '<td>'+(c.nb_etudiants||0)+'</td>' +
+        '<td>'+(c.a_examen?'<span style="color:var(--green)">✅ Créé</span>':'<button class="btn btn-sm btn-gold" onclick="openCreateExamen('+c.id+')">+ Créer</button>')+'</td>' +
+        '<td style="white-space:nowrap">' +
+        '<button class="btn btn-sm btn-outline" onclick="showCoursDetail('+c.id+')">👁</button> ' +
+        '<button class="btn btn-sm btn-outline" onclick="editCours('+c.id+')">✏️</button> ' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteCours('+c.id+')">🗑</button></td></tr>';
+    }).join('')+'</tbody></table></div>' :
+    '<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">Aucun cours créé</div>' +
+    '<button class="btn btn-primary" style="margin-top:1rem" onclick="openCreateCours()">Créer mon premier cours</button></div>';
+}
+
+// ── ÉTUDIANTS ──────────────────────────────────────────────────────────────
+async function renderEtudiants(el) {
+  setTopBar('Étudiants');
+  const etuds = await api('enseignant/etudiants');
+  el.innerHTML = etuds.length ?
+    '<div class="table-card"><div class="table-header"><div class="table-title">👥 Étudiants ('+etuds.length+')</div></div>' +
+    '<table><thead><tr><th>Étudiant</th><th>Niveau IA</th><th>Cours suivis</th><th>Progression moy.</th></tr></thead><tbody>' +
+    etuds.map(function(u) {
+      return '<tr><td><div style="display:flex;align-items:center;gap:.6rem">' +
+        '<div class="user-av" style="width:32px;height:32px;font-size:.78rem;background:linear-gradient(135deg,var(--navy),var(--navy-light))">'+u.nom[0].toUpperCase()+'</div>' +
+        '<div><div style="font-weight:600">'+u.nom+'</div><div style="font-size:.75rem;color:var(--g400)">'+u.email+'</div></div></div></td>' +
+        '<td>'+nivBadge(u.niveau||'debutant')+'</td>' +
+        '<td>'+u.nb_cours+' cours</td>' +
+        '<td><div style="display:flex;align-items:center;gap:.6rem"><div class="progress-bar" style="width:100px"><div class="progress-fill" style="width:'+u.avg_progression+'%"></div></div>' +
+        '<span style="font-size:.82rem;font-weight:700;color:var(--navy)">'+u.avg_progression+'%</span></div></td></tr>';
+    }).join('')+'</tbody></table></div>' :
+    '<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">Aucun étudiant inscrit</div></div>';
+}
+
+// ── DÉTAIL COURS ────────────────────────────────────────────────────────────
+async function showCoursDetail(coursId) {
+  currentCoursId = coursId;
+  const el = document.getElementById('pageContent');
+  el.innerHTML = '<div class="empty-state"><div class="spin spin-nv" style="width:28px;height:28px;border-width:3px"></div></div>';
+  try {
+    const cours = await api('cours/'+coursId);
+    let estInscrit=false, progData=null;
+    if (currentUser.role==='etudiant') {
+      try {
+        const inscrits = await api('inscriptions');
+        estInscrit = inscrits.some(function(c){return c.id==coursId;});
+        if (estInscrit) progData = await api('progression/'+coursId);
+      } catch(e) {}
+    }
+
+    setTopBar(cours.titre,
+      currentUser.role==='enseignant' ?
+        '<button class="btn btn-outline btn-sm" onclick="editCours('+cours.id+')">✏️ Modifier</button>' +
+        '<button class="btn btn-outline btn-sm" onclick="openAddModule('+cours.id+')">+ Module</button>' +
+        (cours.a_examen?'':'<button class="btn btn-gold btn-sm" onclick="openCreateExamen('+cours.id+')">+ Examen QCM</button>') +
+        '<button class="btn btn-sm" style="background:'+(cours.est_publie?'rgba(239,68,68,.1)':'rgba(34,197,94,.1)')+';color:'+(cours.est_publie?'var(--red)':'var(--green)')+';border:1px solid '+(cours.est_publie?'rgba(239,68,68,.2)':'rgba(34,197,94,.2)')+'" onclick="togglePublier('+cours.id+')">'+(cours.est_publie?'Dépublier':'Publier')+'</button>' :
+        (!estInscrit?'<button class="btn btn-gold" onclick="inscrire('+cours.id+')">S\'inscrire à ce cours</button>':'')
+    );
+
+    const modules = cours.modules||[];
+    const vus = progData ? (progData.modules||[]) : [];
+    const pct = progData ? Math.round(+progData.pourcentage) : 0;
+
+    el.innerHTML =
+      '<div style="max-width:860px">' +
+      '<button class="btn btn-outline btn-sm" onclick="goto(currentUser.role===\'enseignant\'?\'mes-cours-prof\':\'mes-cours\')" style="margin-bottom:1.25rem">← Retour</button>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap">' +
+      '<div><div style="font-size:3rem;margin-bottom:.5rem">'+(cours.icon||'📚')+'</div>' +
+      '<div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.4rem;flex-wrap:wrap">' +
+      '<div style="font-size:1.3rem;font-weight:800;color:var(--navy)">'+cours.titre+'</div>' +
+      nivBadge(cours.niveau)+(cours.est_publie?'<span class="badge badge-pub">Publié</span>':'<span class="badge badge-bro">Brouillon</span>')+'</div>' +
+      '<div style="color:var(--g600);font-size:.88rem;max-width:600px">'+(cours.description||'')+'</div>' +
+      '<div style="display:flex;gap:1rem;margin-top:.75rem;font-size:.8rem;color:var(--g400)">' +
+      '<span>👨‍🏫 '+(cours.enseignant_nom||'—')+'</span><span>📦 '+modules.length+' modules</span>' +
+      '<span>👥 '+(cours.nb_etudiants||0)+' inscrits</span></div></div>' +
+      (estInscrit && progData ?
+        '<div style="background:var(--off);border-radius:var(--r);padding:1rem 1.25rem;min-width:160px;text-align:center">' +
+        '<div style="font-size:2rem;font-weight:800;color:var(--navy);font-family:Fraunces,serif">'+pct+'%</div>' +
+        '<div style="font-size:.75rem;color:var(--g400);margin-bottom:.6rem">Progression</div>' +
+        '<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>' +
+        (cours.a_examen && pct===100 ? '<button class="btn btn-primary btn-sm" style="margin-top:.75rem;width:100%" onclick="goto(\'mes-examens\')">📝 Passer l\'examen</button>' : '') +
+        '</div>' : '') +
+      '</div>' +
+
+      '<div style="font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:1rem">📦 Modules du cours</div>' +
+      (modules.length===0 ?
+        '<div class="empty-state" style="padding:2rem"><div class="empty-icon">📭</div><div class="empty-text">Aucun module pour l\'instant</div></div>' :
+        '<div style="display:flex;flex-direction:column;gap:.75rem">'+
+        modules.map(function(m, i) {
+          const vuObj = vus.find(function(v){return v.id==m.id;});
+          const estVu = vuObj && vuObj.est_vu==1;
+          const hasPdf = (m.nb_ressources||0)>0;
+          return '<div class="module-item '+(estVu?'done':'')+'">' +
+            '<div class="module-num">'+(estVu?'✓':i+1)+'</div>' +
+            '<div class="module-info"><div class="module-title">'+m.titre+'</div>' +
+            '<div class="module-meta">'+(m.type_contenu==='texte'?'📄 Texte':m.type_contenu==='video'?'🎬 Vidéo':m.type_contenu==='exercice'?'✏️ Exercice':'📎 PDF') +
+            (m.duree_min?' · '+m.duree_min+' min':'') +
+            (hasPdf?' · <span style="color:var(--gold-dark);font-weight:600">📎 PDF disponible</span>':'')+'</div></div>' +
+            '<div style="display:flex;gap:.5rem;flex-shrink:0;flex-wrap:wrap">' +
+            (hasPdf?'<button class="btn btn-sm btn-outline" onclick="viewModulePdfs('+m.id+',\''+m.titre.replace(/'/g,'')+'\')">📎 Ouvrir PDF</button>':'') +
+            (currentUser.role==='enseignant'?'<button class="btn btn-sm btn-outline" onclick="openAddPdf('+m.id+')">+ PDF</button><button class="btn btn-sm btn-danger" onclick="deleteModule('+m.id+')">🗑</button>':'') +
+            (estInscrit&&!estVu&&currentUser.role==='etudiant'?'<button class="btn btn-sm btn-primary" onclick="marquerVu('+m.id+','+coursId+')">✓ Marquer vu</button>':'') +
+            (estVu?'<span style="color:var(--green);font-size:.82rem;font-weight:600;align-self:center">✅ Vu</span>':'') +
+            '</div></div>';
+        }).join('')+'</div>'
+      ) +
+
+      (currentUser.role==='enseignant' ?
+        '<button class="btn btn-outline" style="margin-top:1rem;width:100%" onclick="openAddModule('+cours.id+')">+ Ajouter un module</button>' +
+        '<div style="font-size:1rem;font-weight:700;color:var(--navy);margin:1.5rem 0 1rem">👥 Étudiants inscrits</div>' +
+        '<div id="etudZone"><div class="spin spin-nv" style="display:block;margin:1rem auto;width:24px;height:24px;border-width:2px"></div></div>' : '') +
+      '</div>';
+
+    el.classList.remove('fadein'); void el.offsetWidth; el.classList.add('fadein');
+
+    if (currentUser.role==='enseignant') {
+      api('cours/'+coursId+'/etudiants').then(function(etuds) {
+        var z = document.getElementById('etudZone'); if (!z) return;
+        z.innerHTML = etuds.length ?
+          '<div class="table-card"><table><thead><tr><th>Étudiant</th><th>Niveau IA</th><th>Progression</th><th>Score examen</th></tr></thead><tbody>' +
+          etuds.map(function(u) {
+            return '<tr><td><strong>'+u.nom+'</strong><div style="font-size:.75rem;color:var(--g400)">'+u.email+'</div></td>' +
+              '<td>'+nivBadge(u.niveau||'debutant')+'</td>' +
+              '<td><div style="display:flex;align-items:center;gap:.6rem"><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:'+u.pourcentage+'%"></div></div>' +
+              '<span style="font-size:.78rem;font-weight:700;color:var(--navy)">'+Math.round(+u.pourcentage)+'%</span></div></td>' +
+              '<td>'+(u.score!=null?'<span style="font-weight:700;color:'+scoreColor(u.score)+'">'+Math.round(+u.score)+'%</span>':'<span style="color:var(--g400)">—</span>')+'</td></tr>';
+          }).join('')+'</tbody></table></div>' :
+          '<div class="empty-state" style="padding:1.5rem"><div class="empty-text">Aucun étudiant inscrit</div></div>';
+      }).catch(function(){});
+    }
+  } catch(e) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-text">'+e.message+'</div></div>';
+  }
+}
+
+// ── ACTIONS ────────────────────────────────────────────────────────────────
+async function inscrire(coursId) {
+  try {
+    await api('inscriptions', {method:'POST', json:{cours_id:coursId}});
+    toast('Inscription réussie ! 🎉', 'success');
+    showCoursDetail(coursId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function marquerVu(moduleId, coursId) {
+  try {
+    const data = await api('modules/'+moduleId+'/marquer-vu', {method:'POST', json:{}});
+    toast('Module terminé ! Progression : '+data.pourcentage+'%', 'success');
+    showCoursDetail(coursId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function togglePublier(coursId) {
+  try {
+    const data = await api('cours/'+coursId+'/publier', {method:'PATCH', json:{}});
+    toast(data.est_publie?'Cours publié ✅':'Cours dépublié', 'info');
+    showCoursDetail(coursId);
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+async function deleteModule(moduleId) {
+  if (!confirm('Supprimer ce module ?')) return;
+  try { await api('modules/'+moduleId, {method:'DELETE'}); toast('Module supprimé','info'); showCoursDetail(currentCoursId); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+async function deleteCours(id) {
+  if (!confirm('Supprimer ce cours et tous ses modules ?')) return;
+  try { await api('cours/'+id, {method:'DELETE'}); toast('Cours supprimé','info'); goto('mes-cours-prof'); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+// ── COURS MODAL ────────────────────────────────────────────────────────────
+function openCreateCours() {
+  editingCourseId = null;
+  document.getElementById('mc_titre').value='';
+  document.getElementById('mc_desc').value='';
+  document.getElementById('mc_niveau').value='debutant';
+  document.getElementById('mc_icon').value='📚';
+  document.getElementById('mc_publie').checked=false;
+  document.getElementById('modalCoursTitle').textContent='Nouveau cours';
+  document.getElementById('btnSaveCours').textContent='Créer';
+  openModal('modalCours');
+}
+
+async function editCours(id) {
+  try {
+    const c = await api('cours/'+id);
+    editingCourseId=id;
+    document.getElementById('mc_titre').value=c.titre;
+    document.getElementById('mc_desc').value=c.description||'';
+    document.getElementById('mc_niveau').value=c.niveau;
+    document.getElementById('mc_icon').value=c.icon||'📚';
+    document.getElementById('mc_publie').checked=!!c.est_publie;
+    document.getElementById('modalCoursTitle').textContent='Modifier le cours';
+    document.getElementById('btnSaveCours').textContent='Enregistrer';
+    openModal('modalCours');
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function saveCours() {
+  const titre = document.getElementById('mc_titre').value.trim();
+  if (!titre) { toast('Le titre est requis','error'); return; }
+  const payload = {titre:titre, description:document.getElementById('mc_desc').value.trim(), niveau:document.getElementById('mc_niveau').value, icon:document.getElementById('mc_icon').value||'📚', est_publie:document.getElementById('mc_publie').checked?1:0};
+  const btn = document.getElementById('btnSaveCours');
+  btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
+  try {
+    if (editingCourseId) { await api('cours/'+editingCourseId,{method:'PUT',json:payload}); toast('Cours modifié ✓','success'); }
+    else { await api('cours',{method:'POST',json:payload}); toast('Cours créé ! 🎉','success'); }
+    closeModal('modalCours'); goto('mes-cours-prof');
+  } catch(e) { toast(e.message,'error'); }
+  finally { btn.innerHTML=editingCourseId?'Enregistrer':'Créer'; btn.disabled=false; }
+}
+
+// ── MODULE MODAL ───────────────────────────────────────────────────────────
+function openAddModule(coursId) {
+  currentModuleCourseId=coursId;
+  document.getElementById('mm_titre').value='';
+  document.getElementById('mm_contenu').value='';
+  document.getElementById('mm_type').value='texte';
+  document.getElementById('mm_duree').value='';
+  document.getElementById('mm_ordre').value=1;
+  updateModuleForm();
+  openModal('modalModule');
+}
+
+function updateModuleForm() {
+  const type = document.getElementById('mm_type').value;
+  const labels = {texte:'Contenu du module',video:'URL YouTube (embed)',exercice:'Énoncé de l\'exercice',pdf:'Description (optionnel)'};
+  document.getElementById('mm_contenu_label').textContent = labels[type]||'Contenu';
+}
+
+async function saveModule() {
+  const titre = document.getElementById('mm_titre').value.trim();
+  if (!titre) { toast('Le titre est requis','error'); return; }
+  const payload = {titre:titre, type_contenu:document.getElementById('mm_type').value, contenu:document.getElementById('mm_contenu').value.trim(), ordre:parseInt(document.getElementById('mm_ordre').value)||1, duree_min:parseInt(document.getElementById('mm_duree').value)||null};
+  const btn = document.getElementById('btnSaveModule');
+  btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
+  try {
+    await api('cours/'+currentModuleCourseId+'/modules',{method:'POST',json:payload});
+    toast('Module ajouté ✓','success'); closeModal('modalModule'); showCoursDetail(currentModuleCourseId);
+  } catch(e) { toast(e.message,'error'); }
+  finally { btn.innerHTML='Ajouter'; btn.disabled=false; }
+}
+
+// ── EXAMEN QCM BUILDER ─────────────────────────────────────────────────────
+function openCreateExamen(coursId) {
+  currentExamenCoursId=coursId; questionCounter=0;
+  document.getElementById('ex_titre').value='';
+  document.getElementById('questionsContainer').innerHTML='';
+  addQuestion(); addQuestion();
+  openModal('modalExamen');
+}
+
+function addQuestion() {
+  questionCounter++;
+  const qid='q'+questionCounter;
+  const letters=['A','B','C','D'];
+  const div=document.createElement('div');
+  div.className='qcm-block'; div.id='qblock_'+qid;
+  div.innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">' +
+    '<span style="font-size:.8rem;font-weight:700;color:var(--navy)">Question '+questionCounter+'</span>' +
+    (questionCounter>2?'<button class="btn btn-danger btn-sm" onclick="removeQuestion(\''+qid+'\')">✕ Supprimer</button>':'') +
+    '</div>' +
+    '<div class="fg"><label class="fl">Énoncé *</label><textarea class="fi ni" id="'+qid+'_enonce" placeholder="Posez votre question ici..." style="min-height:60px"></textarea></div>' +
+    '<div class="fl" style="margin-bottom:.5rem">Réponses — cochez la bonne réponse ✓</div>' +
+    letters.map(function(l,ci) {
+      return '<div class="qcm-choice">' +
+        '<input type="radio" name="bonne_'+qid+'" value="'+ci+'" style="width:16px;height:16px;accent-color:var(--green);cursor:pointer;flex-shrink:0" id="'+qid+'_r'+ci+'">' +
+        '<div style="width:24px;height:24px;border-radius:50%;background:var(--g200);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--g600);flex-shrink:0">'+l+'</div>' +
+        '<input class="fi ni" id="'+qid+'_c'+ci+'" placeholder="Réponse '+l+'" style="flex:1;margin:0"></div>';
+    }).join('');
+  document.getElementById('questionsContainer').appendChild(div);
+}
+
+function removeQuestion(qid) { var el=document.getElementById('qblock_'+qid); if(el)el.remove(); }
+
+async function saveExamen() {
+  const titre=document.getElementById('ex_titre').value.trim();
+  if (!titre) { toast('Le titre est requis','error'); return; }
+  const questions=[];
+  var valid=true;
+  document.querySelectorAll('.qcm-block').forEach(function(block) {
+    const qid=block.id.replace('qblock_','');
+    const enonce=document.getElementById(qid+'_enonce').value.trim();
+    if (!enonce) { valid=false; return; }
+    const choix=[];
+    for(var i=0;i<4;i++){var v=document.getElementById(qid+'_c'+i); if(v)choix.push(v.value.trim());}
+    if(choix.filter(function(c){return c;}).length<2){valid=false;return;}
+    const radios=block.querySelectorAll('input[type="radio"]:checked');
+    if(!radios.length){valid=false;return;}
+    questions.push({enonce:enonce, choix:choix, bonne_reponse:parseInt(radios[0].value)});
+  });
+  if(!valid){toast('Remplissez toutes les questions et cochez les bonnes réponses','error');return;}
+  if(questions.length<2){toast('Au moins 2 questions requises','error');return;}
+  const btn=document.getElementById('btnSaveExamen');
+  btn.innerHTML='<span class="spin"></span>'; btn.disabled=true;
+  try {
+    await api('cours/'+currentExamenCoursId+'/examen',{method:'POST',json:{titre:titre,questions:questions}});
+    toast('Examen créé avec succès ! ✅','success'); closeModal('modalExamen'); showCoursDetail(currentExamenCoursId);
+  } catch(e){ toast(e.message,'error'); }
+  finally { btn.innerHTML='Créer l\'examen'; btn.disabled=false; }
+}
+
+// ── PDF ────────────────────────────────────────────────────────────────────
+function openAddPdf(moduleId) {
+  currentPdfModuleId=moduleId; selectedPdfFile=null;
+  document.getElementById('pdf_nom').value='';
+  document.getElementById('pdfFileInput').value='';
+  document.getElementById('uploadZoneText').textContent='Cliquez ou glissez votre PDF ici';
+  document.getElementById('uploadZone').className='upload-zone';
+  openModal('modalPdf');
+}
+
+function handleFileSelect(e) { if(e.target.files[0]) setSelectedPdf(e.target.files[0]); }
+function handleDrop(e) {
+  e.preventDefault(); document.getElementById('uploadZone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type==='application/pdf') setSelectedPdf(f); else toast('Veuillez déposer un fichier PDF','error');
+}
+function setSelectedPdf(file) {
+  if(file.size>20*1024*1024){toast('Fichier trop grand (max 20 MB)','error');return;}
+  selectedPdfFile=file;
+  document.getElementById('uploadZoneText').textContent='✅ '+file.name+' ('+(file.size/1024/1024).toFixed(1)+' MB)';
+  document.getElementById('uploadZone').className='upload-zone has-file';
+  if(!document.getElementById('pdf_nom').value) document.getElementById('pdf_nom').value=file.name.replace('.pdf','');
+}
+
+async function doUploadPdf() {
+  if(!selectedPdfFile){toast('Veuillez sélectionner un PDF','error');return;}
+  const btn=document.getElementById('btnUpload');
+  btn.innerHTML='<span class="spin"></span> Upload…'; btn.disabled=true;
+  const fd=new FormData();
+  fd.append('pdf',selectedPdfFile); fd.append('module_id',currentPdfModuleId);
+  fd.append('nom',document.getElementById('pdf_nom').value||selectedPdfFile.name);
+  try {
+    const headers={}; if(token) headers['Authorization']='Bearer '+token;
+    const res=await fetch(API+'?ressources',{method:'POST',headers:headers,body:fd});
+    const data=await res.json(); if(!data.success) throw new Error(data.error);
+    toast('PDF uploadé ! 📎','success'); closeModal('modalPdf'); showCoursDetail(currentCoursId);
+  } catch(e) { toast(e.message||'Erreur upload','error'); }
+  finally { btn.innerHTML='Uploader'; btn.disabled=false; }
+}
+
+async function viewModulePdfs(moduleId, titre) {
+  try {
+    const module=await api('modules/'+moduleId);
+    const pdfs=(module.ressources||[]).filter(function(r){return r.type==='pdf';});
+    if(!pdfs.length){toast('Aucun PDF disponible','info');return;}
+    openPdfViewer(pdfs[0].url, pdfs[0].nom||titre);
+  } catch(e){toast(e.message,'error');}
+}
+
+function openPdfViewer(url,titre) {
+  document.getElementById('pdfViewerTitle').textContent=titre;
+  document.getElementById('pdfFrame').src=url;
+  document.getElementById('pdfDownloadBtn').href=url;
+  document.getElementById('pdfViewer').classList.add('open');
+}
+function closePdfViewer() { document.getElementById('pdfViewer').classList.remove('open'); document.getElementById('pdfFrame').src='about:blank'; }
+
+// ── MODALS ─────────────────────────────────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',function(e){
+  document.querySelectorAll('.modal-overlay.open').forEach(function(o){if(e.target===o)closeModal(o.id);});
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){document.querySelectorAll('.modal-overlay.open').forEach(function(o){closeModal(o.id);});closePdfViewer();}
+});
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg,type) {
+  type=type||'success';
+  const wrap=document.getElementById('toastContainer');
+  const t=document.createElement('div');
+  const icons={success:'✓',error:'✕',info:'ℹ',warning:'⚠'};
+  t.className='toast '+type;
+  t.innerHTML='<span>'+(icons[type]||'ℹ')+'</span> '+msg;
+  wrap.appendChild(t);
+  setTimeout(function(){t.style.opacity='0';t.style.transition='.3s';},3500);
+  setTimeout(function(){t.remove();},3800);
+}
+</script>
+</body>
+</html>

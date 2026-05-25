@@ -1,0 +1,6 @@
+uploads/pdfs/*
+!uploads/pdfs/.gitkeep
+.env
+*.log
+.DS_Store
+

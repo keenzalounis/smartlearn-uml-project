@@ -1,0 +1,262 @@
+% Rapport final du projet SmartLearn — LMS Intelligent
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\geometry{margin=2.5cm}
+
+\title{Rapport Final : SmartLearn — LMS Intelligent}
+\author{Groupe F -- Génie Logiciel, Université Sorbonne Paris Nord}
+\date{Mars 2026}
+
+\begin{document}                                                                                
+
+\maketitle
+
+\section*{Résumé}
+Ce projet a pour finalité de produire une plateforme de formation en ligne intelligente nommée \textbf{SmartLearn}. L'objectif est de proposer un environnement complet pour les enseignants et les étudiants, avec création et gestion de cours, modules pédagogiques, examen QCM, suivi de progression et recommandations personnalisées basées sur un moteur IA simple mais efficace.
+
+\section{Finalité du projet}
+SmartLearn vise à répondre aux besoins suivants :
+\begin{itemize}[leftmargin=*]
+  \item offrir une solution pédagogique accessible et responsive pour les étudiants de niveau débutant à avancé ;
+  \item permettre aux enseignants de publier des cours complets, d'ajouter des modules de type texte, vidéo, exercice ou PDF, et de créer des examens QCM ;
+  \item suivre la progression des étudiants de façon granulaire et dynamique ;
+  \item proposer des recommandations de cours personnalisées par un algorithme IA basé sur le niveau de l'étudiant et la popularité des cours ;
+  \item stocker les ressources PDF dans un espace sécurisé et permettre leur visualisation directement dans le navigateur.
+\end{itemize}
+
+\section{Architecture technique}
+La solution s'appuie sur une architecture web minimaliste et auto-suffisante :
+\begin{itemize}[leftmargin=*]
+  \item front-end : interface web en HTML5/CSS3/JavaScript, construite comme une application mono-page (SPA) sans framework externe ;
+  \item back-end : API REST en PHP (fichier \texttt{api.php}) exposant les routes de gestion des utilisateurs, cours, modules, examens, progression et ressources ;
+  \item authentification : JWT HS256 pour l'ensemble de l'API, durée de vie 7 jours ;
+  \item base de données : MySQL 8.x avec un schéma relationnel complet défini dans \texttt{schema.sql} ;
+  \item stockage de fichiers : upload multipart des PDFs vers \texttt{uploads/pdfs/}, accessible en lecture côté web.
+\end{itemize}
+
+\section{Base de données et SQL}
+Le schéma MySQL comprend 10 tables principales :
+\begin{itemize}[leftmargin=*]
+  \item \textbf{utilisateurs} : compte étudiant ou enseignant, mot de passe hashé bcrypt, rôle, niveau pédagogique, avatar ;
+  \item \textbf{cours} : titre, description, niveau, enseignant associé, publication ;
+  \item \textbf{modules} : contenus pédagogiques ordonnés par cours, type (texte, vidéo, exercice, PDF), contenu textuel et durée ;
+  \item \textbf{ressources} : fichiers PDF attachés aux modules, URL de stockage ;
+  \item \textbf{inscriptions} : inscription des étudiants aux cours ;
+  \item \textbf{modules\\_vus} : suivi de lecture des modules par étudiant ;
+  \item \textbf{progression} : pourcentage de progression par cours et dernier module consulté ;
+  \item \textbf{examens} : examen final par cours ;
+  \item \textbf{questions} : QCM associé aux examens, choix stockés au format JSON ;
+  \item \textbf{resultats\\_examens} : score des étudiants et date de passage.
+\end{itemize}
+
+Le schéma utilise des contraintes d'intégrité référentielles fortes, avec \texttt{ON DELETE CASCADE} pour simplifier la gestion des suppressions et des données liées.
+
+\section{API PHP et logique métier}
+Le fichier \texttt{api.php} met en œuvre :
+\begin{itemize}[leftmargin=*]
+  \item une fonction de connexion à la base de données via PDO, avec désactivation de \texttt{ONLY\\_FULL\\_GROUP\\_BY} pour les requêtes complexes ;
+  \item un middleware d'authentification JWT vérifiant le token sur chaque route protégée ;
+  \item des routes CRUD pour les cours, modules, examens et ressources ;
+  \item des mécanismes d'autorisation distinguant \textit{enseignant} et \textit{étudiant} ;
+  \item un upload sécurisé de PDF vérifiant le type MIME, la taille maximale et le déplacement du fichier vers le dossier \texttt{uploads/pdfs/} ;
+  \item un suivi précis de la progression et un calcul automatique du pourcentage de modules vus ;
+  \item un moteur de recommandation IA qui pondère 60\% de compatibilité de niveau et 40\% de popularité des cours.
+\end{itemize}
+
+Le script \texttt{setup.php} permet de configurer rapidement le compte enseignant de démonstration et le dossier d'upload.
+
+\section{Moteur IA et recommandations}
+Le système IA n'est pas une intelligence artificielle complexe, mais un moteur de recommandation efficace construit autour de deux critères :
+\begin{enumerate}[leftmargin=*]
+  \item le niveau pédagogique de l'étudiant (débutant/intermédiaire/avancé) ;
+  \item la popularité du cours mesurée par le nombre d'inscriptions.
+\end{enumerate}
+
+L'algorithme élimine les cours déjà suivis et propose les trois meilleures recommandations en temps réel après passage d'un examen.
+
+\section{Diagrammes UML}
+Les diagrammes suivants documentent l'architecture et la conception fonctionnelle du projet SmartLearn.
+
+\subsection{Diagramme de cas d'utilisation}
+Image associée : \texttt{diagramme_cas_utilisations.jpeg}
+
+Ce diagramme présente les acteurs principaux (étudiant, enseignant, IA) et leurs interactions avec le système. Il illustre les cas d'usage majeurs suivants :
+\begin{itemize}[leftmargin=*]
+  \item l'inscription et la connexion de l'utilisateur ;
+  \item la consultation du catalogue de cours et l'inscription aux cours ;
+  \item la création et la publication de modules par l'enseignant ;
+  \item la génération de recommandations IA et le suivi de progression.
+\end{itemize}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{diagramme_cas_utilisations.jpeg}
+  \caption{Diagramme de cas d'utilisation : parcours fonctionnel et interactions entre les acteurs.}
+  \label{fig:usecase}
+\end{figure}
+
+\subsection{Diagramme de classes}
+Image associée : \texttt{diag_classe.jpeg}
+
+Ce diagramme montre les entités principales du modèle et leurs relations. Il met en évidence :
+\begin{itemize}[leftmargin=*]
+  \item la structure des utilisateurs (étudiant / enseignant) ;
+  \item la relation cours → modules → ressources ;
+  \item la gestion des examens et des questions QCM ;
+  \item le suivi des inscriptions, des modules vus, de la progression et des résultats.
+\end{itemize}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{diag_classe.jpeg}
+  \caption{Diagramme de classes : modèle relationnel des données et associations entre entités.}
+  \label{fig:classes}
+\end{figure}
+
+\subsection{Diagramme de séquence — Connexion utilisateur}
+Image associée : \texttt{diag_sequence.jpeg}
+
+Ce diagramme décrit le flux d'authentification entre l'interface web, l'API et la base de données. Il détaille les étapes suivantes :
+\begin{itemize}[leftmargin=*]
+  \item l'utilisateur saisit son email et son mot de passe ;
+  \item le serveur vérifie le compte et le hash bcrypt du mot de passe ;
+  \item si la connexion est valide, l'API génère un token JWT ;
+  \item le token est renvoyé à l'interface et l'utilisateur accède à son espace.
+\end{itemize}
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{diag_sequence.jpeg}
+  \caption{Diagramme de séquence : flux d'authentification de l'utilisateur.}
+  \label{fig:sequence}
+\end{figure}
+
+\section{Présentation visuelle de l'application}
+Cette section présente les interfaces principales et les fonctionnalités clés de SmartLearn à travers des captures d'écran.
+
+\subsection{Interface de connexion et inscription}
+Image associée : \texttt{image_1.jpeg}
+
+Voici la page de connexion où l'étudiant ou l'enseignant doit se connecter ou s'inscrire s'il ne possède pas encore de compte. Cette étape est la porte d'entrée du LMS.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_1.jpeg}
+  \caption{Interface d'authentification : formulaires de connexion et création de compte.}
+  \label{fig:app-auth}
+\end{figure}
+
+\subsection{Tableau de bord enseignant}
+Image associée : \texttt{image_2.jpeg}
+
+Sur cette page, l'enseignant visualise ses cours, consulte les statistiques d'inscription et accède aux outils de gestion de contenu.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_2.jpeg}
+  \caption{Espace enseignant : gestion des cours, modules et suivi des étudiants.}
+  \label{fig:app-teacher}
+\end{figure}
+
+\subsection{Gestion des modules et upload PDF}
+Image associée : \texttt{image_3.jpeg}
+
+Cet écran présente le formulaire d'ajout de modules, permettant à l'enseignant d'ajouter du contenu texte, vidéo, exercice ou PDF pour chaque cours.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_3.jpeg}
+  \caption{Création de modules : ajout de contenu texte, vidéo, exercice ou PDF.}
+  \label{fig:app-modules}
+\end{figure}
+
+\subsection{Builder d'examens QCM}
+Image associée : \texttt{image_4.jpeg}
+
+Ici, l'enseignant crée un examen QCM en ajoutant des questions, des choix et en définissant les bonnes réponses.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_4.jpeg}
+  \caption{Création d'examens : interface de construction des QCM avec gestion des choix et bonnes réponses.}
+  \label{fig:app-exam}
+\end{figure}
+
+\subsection{Tableau de bord étudiant}
+Image associée : \texttt{image_5.jpeg}
+
+L'étudiant accède à cet écran pour suivre son avancement, retrouver ses cours et voir les recommandations personnalisées.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_5.jpeg}
+  \caption{Espace étudiant : vue d'ensemble des cours, progression et recommandations personnalisées.}
+  \label{fig:app-student}
+\end{figure}
+
+\subsection{Visualisation des modules et PDF intégré}
+Image associée : \texttt{image_6.jpeg}
+
+Cette page montre la consultation d'un module ainsi que la lecture d'un document PDF directement dans le navigateur.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_6.jpeg}
+  \caption{Interface de consultation : lecture des modules et affichage des PDFs directement dans le navigateur.}
+  \label{fig:app-viewer}
+\end{figure}
+
+\subsection{Interface d'examen QCM}
+Image associée : \texttt{image_7.jpeg}
+
+L'étudiant passe son examen QCM sur cet écran, répond aux questions et soumet ses réponses pour évaluation.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_7.jpeg}
+  \caption{Passage d'examen : interface interactive pour répondre aux questions QCM.}
+  \label{fig:app-exam-interface}
+\end{figure}
+
+\subsection{Résultats et correction détaillée}
+Image associée : \texttt{image_8.jpeg}
+
+Après l'examen, l'étudiant visualise son score et obtient une correction détaillée question par question.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_8.jpeg}
+  \caption{Résultats : correction détaillée avec bonnes/mauvaises réponses et score final.}
+  \label{fig:app-results}
+\end{figure}
+
+\subsection{Recommandations IA}
+Image associée : \texttt{image_9.jpeg}
+
+Cette page affiche les recommandations personnalisées générées par le moteur IA en fonction du niveau de l'étudiant et de la popularité des cours.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{image_9.jpeg}
+  \caption{Moteur IA : recommandations de cours personnalisées basées sur le niveau et popularité.}
+  \label{fig:app-recommendations}
+\end{figure}
+
+\section{Organisation et membres du groupe}
+D'après la présentation PowerPoint, l'équipe \textbf{Groupe F} a structuré le travail en quatre rôles :
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Kenza LOUNIS} : chef de projet et architecte système ; coordination globale, choix techniques, schéma BDD, intégration finale ;
+  \item \textbf{Aksel ABID} : développeur back-end et base de données ; conception de l'API REST, authentification, gestion des cours et examens ;
+  \item \textbf{Wissameddine BELDJOUDI} : développeur front-end et UX/UI ; design responsive, interface étudiant/enseignant, visualisation PDF, QCM builder ;
+  \item \textbf{Mehdi BOURKEB} : ingénieur IA et qualité ; moteur de recommandation, tests fonctionnels et validation.
+\end{itemize}
+
+\textbf{Remarque :} la présentation ne donne pas les noms individuels des membres, seulement leurs rôles et responsabilités.
+
+\section{Conclusion}
+SmartLearn est une plateforme pédagogique dont la finalité est de combiner gestion de contenu, suivi de progression et recommandations personnalisées. Le projet répond à un cahier des charges complet en fournissant :
+\begin{itemize}[leftmargin=*]
+  \item une expérience enseignant/étudiant claire et traversante ;
+  \item un modèle de données cohérent pour l'ensemble du LMS ;
+  \item un API PHP robuste et sécurisée ;
+  \item un algorithme de recommandation qui améliore l'engagement des étudiants.
+\end{itemize}
+
+Pour aller plus loin, la plateforme peut être enrichie par un moteur IA plus avancé, un module de chat pédagogique et une gestion multi-enseignants.
+
+\end{document}
